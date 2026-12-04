@@ -37,7 +37,8 @@ trait FinanceDocumentsSerializerTrait
         return array_keys(array_filter([
             'top-up' => $identityUser->can('deposit') && $this->client->isSameAsIdentity(),
             'document.read' => $identityUser->can('document.read'),
-            'document.generate' => $identityUser->can('document.generate'),
+            // Generation prints the seller requisite, so it fails for a user who cannot read requisites.
+            'document.generate' => $identityUser->can('document.generate') && $identityUser->can('requisites.read'),
             'purse.update' => $identityUser->can('purse.update'),
             'client.update' => $identityUser->can('client.update'),
             'owner-staff' => $identityUser->can('owner-staff'),
