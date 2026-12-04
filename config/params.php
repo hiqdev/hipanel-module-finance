@@ -14,6 +14,8 @@ return [
     'module.finance.plan.required.additional.rights' => null,
     'module.finance.bill.service.email' => null,
     'module.finance.installment-plan.enabled' => null,
+    // Show document preview and generation in the purse documents box.
+    'module.finance.document.generation.enabled' => true,
 
     'module.finance.bill.import' => [
         'requisite.types' => null,

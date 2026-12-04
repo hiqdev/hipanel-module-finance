@@ -38,13 +38,25 @@ trait FinanceDocumentsSerializerTrait
             'top-up' => $identityUser->can('deposit') && $this->client->isSameAsIdentity(),
             'document.read' => $identityUser->can('document.read'),
             // Generation prints the seller requisite, so it fails for a user who cannot read requisites.
-            'document.generate' => $identityUser->can('document.generate') && $identityUser->can('requisites.read'),
+            'document.generate' => $this->isDocumentGenerationEnabled($app)
+                && $identityUser->can('document.generate')
+                && $identityUser->can('requisites.read'),
             'purse.update' => $identityUser->can('purse.update'),
             'client.update' => $identityUser->can('client.update'),
             'owner-staff' => $identityUser->can('owner-staff'),
             'has-own-seller' => $identityUser->identity->hasOwnSeller($client->id),
             'is-employee' => $client->isEmployee(),
         ]));
+    }
+
+    private function isDocumentGenerationEnabled(Application $app): bool
+    {
+        // The value may come from env as a string, where "false" or "0" must disable it.
+        return filter_var(
+            $app->params['module.finance.document.generation.enabled'] ?? true,
+            FILTER_VALIDATE_BOOLEAN,
+            FILTER_NULL_ON_FAILURE
+        ) ?? true;
     }
 
     private function filterAccessibleDocuments(Application $app, array $documents, bool $isEmployee): array
