@@ -42,7 +42,8 @@ class PurseController extends CrudController
                 'class' => EasyAccessControl::class,
                 'actions' => [
                     'update,update-requisite,update-contact' => 'purse.update',
-                    'preview-document,preview-monthly-document,generate-and-save-document,generate-and-save-monthly,generate-and-save-acts' => 'document.generate',
+                    'preview-document,preview-monthly-document,preview-acts,generate-and-save-document,generate-and-save-monthly-document,generate-and-save-acts' => 'document.generate',
+                    'generate-all,generation-perform,generation-progress' => 'document.generate-all',
                     'calculate-costprice' => 'costprice.read',
                     'finance-tools' => ['document.generate-all', 'costprice.read'],
                     '*' => 'bill.read',
