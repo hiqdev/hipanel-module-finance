@@ -12,8 +12,14 @@ final class DocumentGenerationErrorOps
         'No templates for requisite',
     ];
 
+    private const string NO_REQUISITE_ERROR = 'No requisite for purse';
+
     public static function buildMessage(mixed $responseData): string
     {
+        if (str_contains(self::extractErrorText($responseData) ?? '', self::NO_REQUISITE_ERROR)) {
+            return Yii::t('hipanel:finance', 'Neither the purse nor its seller has a requisite. Please contact the finance department');
+        }
+
         $errorOps = self::extract($responseData);
 
         if ($errorOps === null) {
