@@ -11,10 +11,17 @@ class Create extends Authenticated
 {
     public function fillImportField(array $importData): void
     {
-        $I = $this->tester;
+        $this->fillImportRows([$importData]);
+    }
 
-        $importString = implode(';', $importData);
-        (new Input($I, '#billimportform-data'))->setValue($importString);
+    public function fillImportRows(array $rows): void
+    {
+        $lines = [];
+        foreach ($rows as $row) {
+            $lines[] = implode(';', $row);
+        }
+
+        (new Input($this->tester, '#billimportform-data'))->setValue(implode("\n", $lines));
     }
 
     public function containsBlankFieldsError(array $fieldsList): void
