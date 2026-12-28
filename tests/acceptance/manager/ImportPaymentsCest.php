@@ -70,7 +70,7 @@ class ImportPaymentsCest
                 'time' => date('g:i:s'),
                 'amount' => 300,
                 'currency' => 'USD',
-                'type' => 'Colocation',
+                'type' => 'Positive balance correction',
                 'description' => 'description' . uniqid('', true),
             ],
         ];

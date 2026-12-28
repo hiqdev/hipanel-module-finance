@@ -5,21 +5,13 @@ namespace hipanel\modules\finance\tests\acceptance\manager;
 
 use hipanel\helpers\Url;
 use Codeception\Example;
-use hipanel\modules\finance\tests\_support\Page\bill\Index;
+use hipanel\modules\finance\tests\_support\Page\import\Create as ImportCreate;
 use hipanel\tests\_support\Page\IndexPage;
-use hipanel\tests\_support\Page\Widget\Input\Select2;
 use hipanel\tests\_support\Step\Acceptance\Manager;
 use hipanel\modules\finance\tests\_support\Page\bill\Create;
 
 class BillBulkButtonCest
 {
-    private Index $index;
-
-    public function _before(Manager $I): void
-    {
-        $this->index = new Index($I);
-    }
-
     /**
      * @dataProvider updateDataProvider
      */
@@ -28,7 +20,7 @@ class BillBulkButtonCest
         $I->login();
         $example = iterator_to_array($example->getIterator());
 
-        $this->goToBillPageAndPrepareForAction($I, $example['client']);
+        $this->createAndSelectTwoBills($I, $example['client']);
 
         $I->pressButton('Update');
 
@@ -46,7 +38,7 @@ class BillBulkButtonCest
         $I->login();
         $example = iterator_to_array($example->getIterator());
 
-        $this->goToBillPageAndPrepareForAction($I, $example['client']);
+        $this->createAndSelectTwoBills($I, $example['client']);
 
         $I->pressButton('Update');
 
@@ -63,20 +55,44 @@ class BillBulkButtonCest
         $I->login();
         $example = iterator_to_array($example->getIterator());
 
-        $this->goToBillPageAndPrepareForAction($I, $example['client']);
+        $this->createAndSelectTwoBills($I, $example['client']);
 
         $I->pressButton('Delete');
         $I->acceptPopup();
     }
 
-    private function goToBillPageAndPrepareForAction(Manager $I, $client): void
+    private function createAndSelectTwoBills(Manager $I, string $client): void
     {
-        $I->needPage(Url::to("@bill/index/?sort=-time"));
+        $import = new ImportCreate($I);
+        $create = new Create($I);
 
-        $this->index->filterBy(Select2::asTableFilter($I, 'Client'), $client);
+        $I->needPage(Url::to('@bill/import'));
+        $import->fillImportRows([
+            $this->getImportRow($client, '-1 hour'),
+            $this->getImportRow($client, '-2 hours'),
+        ]);
+        $I->pressButton('Import');
+        $I->waitForText('Create payment');
+        $I->pressButton('Save');
+
+        $create->seeActionSuccess();
+        $I->waitForPageUpdate();
+        $I->seeNumberOfElements('//tbody/tr[@data-key]', 2);
 
         $I->checkOption("//tbody//tr[1]//input");
         $I->checkOption("//tbody//tr[2]//input");
+    }
+
+    private function getImportRow(string $client, string $time): array
+    {
+        return [
+            'client' => $client,
+            'time' => date('Y-m-d H:i:s', strtotime($time)),
+            'amount' => 1,
+            'currency' => 'USD',
+            'type' => 'correction,positive',
+            'description' => uniqid('Bulk button test ', true),
+        ];
     }
 
     private function ensureDeleteBulkButtonWorksCorrectly(Manager $I, array $description): void
