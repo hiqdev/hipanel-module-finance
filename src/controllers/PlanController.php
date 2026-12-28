@@ -82,11 +82,11 @@ class PlanController extends CrudController
                     'templates' => 'plan.create',
                     'create-prices' => 'plan.create',
                     'delete' => 'plan.delete',
-                    // as HiAPI planFork; before '*', the first matching rule wins
+                    // as HiAPI planFork; '*' goes last, the first matching rule wins
                     'fork' => 'plan.create',
-                    '*' => 'plan.read',
                     'export-prices' => 'plan.update',
                     'link-parent' => 'plan.update',
+                    '*' => 'plan.read',
                 ],
             ],
             [
